@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AttendEase</title>
+<style>
+  :root {
+    --bg: #f4f6fa; --card: #ffffff; --ink: #1b2333; --muted: #6a7385; --line: #e1e5ee;
+    --brand: #1f3b6e; --brand2: #2f5aa8; --accent: #e9eef8;
+    --p: #1e8e4e; --p-bg: #e3f5ea; --a: #c62f2f; --a-bg: #fde8e8; --l: #b26a00; --l-bg: #fff1d6;
+    --od: #2d63c8; --od-bg: #e3ecfb; --ml: #7a3fb0; --ml-bg: #f1e6fb; --na: #8a91a0; --na-bg: #eef0f4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); }
+  button, input, select { font: inherit; }
+  .hidden { display: none !important; }
+
+  header { background: linear-gradient(120deg, var(--brand), var(--brand2)); color: #fff; padding: 14px 16px; }
+  .head-row { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+  .head-row img { width: 48px; height: 48px; border-radius: 50%; background: #fff; padding: 3px; object-fit: contain; }
+  .head-row h1 { font-size: 17px; margin: 0; line-height: 1.2; }
+  .head-row small { opacity: .85; font-size: 12.5px; }
+  .who { margin-left: auto; text-align: right; font-size: 13px; }
+  .who button { background: rgba(255,255,255,.16); color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 6px; padding: 3px 10px; cursor: pointer; margin-top: 3px; }
+
+  nav { background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+  nav .tabs { max-width: 1100px; margin: 0 auto; display: flex; overflow-x: auto; }
+  nav button { border: 0; background: none; padding: 12px 16px; cursor: pointer; color: var(--muted); border-bottom: 3px solid transparent; white-space: nowrap; font-weight: 600; }
+  nav button.on { color: var(--brand); border-bottom-color: var(--brand); }
+
+  /* class tabs */
+  .classbar { background: var(--accent); border-bottom: 1px solid var(--line); }
+  .ctabs { max-width: 1100px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 8px; overflow-x: auto; align-items: center; }
+  .ctabs .lbl { font-size: 12px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; margin-right: 4px; }
+  .ctabs button { border: 1px solid var(--line); background: #fff; color: var(--brand); border-radius: 999px; padding: 6px 16px; cursor: pointer; font-weight: 700; white-space: nowrap; }
+  .ctabs button.on { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .ctabs button .n { font-size: 11px; font-weight: 600; opacity: .7; margin-left: 4px; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 16px; margin: 0 0 12px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+  .field { display: flex; flex-direction: column; gap: 4px; min-width: 140px; flex: 1; }
+  .field label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+  input, select { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fff; color: var(--ink); width: 100%; }
+  .btn { border: 0; border-radius: 8px; padding: 9px 16px; cursor: pointer; background: var(--brand); color: #fff; font-weight: 600; }
+  .btn.ghost { background: var(--accent); color: var(--brand); }
+  .btn.danger { background: var(--a-bg); color: var(--a); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .hours { display: flex; gap: 6px; }
+  .hours button { width: 42px; height: 38px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer; font-weight: 700; color: var(--muted); }
+  .hours button.on { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .note { font-size: 13px; color: var(--muted); }
+  .chk { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+  .chk input { width: auto; }
+
+  /* login */
+  .login { max-width: 380px; margin: 40px auto; text-align: center; }
+  .login img { width: 96px; height: 96px; border-radius: 50%; background: #fff; padding: 5px; border: 1px solid var(--line); object-fit: contain; }
+  .login .field { text-align: left; margin-top: 12px; }
+  .login .btn { width: 100%; margin-top: 16px; }
+
+  /* marking list */
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .counts { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill { font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 3px 10px; }
+  .st-P { background: var(--p-bg); color: var(--p); } .st-A { background: var(--a-bg); color: var(--a); }
+  .st-L { background: var(--l-bg); color: var(--l); } .st-OD { background: var(--od-bg); color: var(--od); }
+  .st-ML { background: var(--ml-bg); color: var(--ml); } .st-NA { background: var(--na-bg); color: var(--na); }
+  .list { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .stu { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-top: 1px solid var(--line); }
+  .stu:first-child { border-top: 0; }
+  .stu .roll { width: 44px; font-weight: 700; color: var(--brand); font-variant-numeric: tabular-nums; }
+  .stu .nm { flex: 1; min-width: 0; }
+  .stu .nm small { display: block; color: var(--muted); font-size: 12px; }
+  .stu.absent { background: #fff7f7; } .stu.locked { background: #f7f8fa; color: var(--muted); }
+  .seg { display: flex; gap: 3px; flex-shrink: 0; }
+  .seg button { min-width: 34px; height: 30px; border-radius: 6px; border: 1px solid var(--line); background: #fff; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; padding: 0 5px; }
+  .seg button.on.P { background: var(--p); color: #fff; border-color: var(--p); }
+  .seg button.on.A { background: var(--a); color: #fff; border-color: var(--a); }
+  .seg button.on.L { background: var(--l); color: #fff; border-color: var(--l); }
+  .seg button.on.OD { background: var(--od); color: #fff; border-color: var(--od); }
+  .seg button.on.ML { background: var(--ml); color: #fff; border-color: var(--ml); }
+  .seg button.on.NA { background: var(--na); color: #fff; border-color: var(--na); }
+  .savebar { position: sticky; bottom: 0; background: var(--card); border-top: 1px solid var(--line); padding: 10px 16px; margin: 14px -16px -16px; display: flex; gap: 10px; align-items: center; border-radius: 0 0 12px 12px; }
+  .savebar .btn { margin-left: auto; }
+
+  /* tables */
+  .tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th, td { padding: 7px 9px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { background: var(--accent); color: var(--brand); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; position: sticky; top: 0; }
+  td.c, th.c { text-align: center; } td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.low td { background: #fff4f4; }
+  .cell { font-size: 12px; line-height: 1.3; }
+  .cell b { display: block; color: var(--ink); }
+  .cell.empty { color: var(--a); font-weight: 600; }
+  .tag { display: inline-block; font-size: 11.5px; font-weight: 700; border-radius: 5px; padding: 1px 6px; }
+  .tag.ok { background: var(--p-bg); color: var(--p); } .tag.mid { background: var(--l-bg); color: var(--l); } .tag.bad { background: var(--a-bg); color: var(--a); }
+
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 10px; z-index: 20; max-width: 92vw; font-size: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.2); }
+  .toast.err { background: var(--a); }
+  .loading { text-align: center; color: var(--muted); padding: 24px; }
+  .legend { display: flex; gap: 6px; flex-wrap: wrap; font-size: 12px; margin-top: 10px; }
+
+  .field, select { min-width: 0; max-width: 100%; }
+  @media (max-width: 640px) {
+    main { padding: 12px; }
+    .head-row h1 { font-size: 15px; }
+    .head-row small { font-size: 11px; }
+    .stu { flex-wrap: wrap; }
+    .seg { width: 100%; justify-content: flex-end; }
+    .seg button { flex: 1; }
+    .row > .field { flex: 1 1 100% !important; max-width: none !important; }
+    .row > .btn, .bar > * { flex: 1 1 auto; }
+    .savebar { margin: 14px -12px -16px; }
+  }
+  @media print {
+    header, nav, .noprint, .savebar { display: none !important; }
+    main { padding: 0; } .card { border: 0; padding: 0; }
+  }
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f3b6e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AttendEase">
+</head>
+<body>
+
+<header>
+  <div class="head-row">
+    <img id="hlogo" alt="">
+    <div>
+      <h1>AttendEase</h1>
+      <small>St. Peter's College, Kolenchery · Department of Commerce (SF)</small>
+    </div>
+    <div class="who hidden" id="who"><span id="whoName"></span><br><button onclick="logout()">Log out</button></div>
+  </div>
+</header>
+
+<!-- LOGIN -->
+<section id="loginView" class="login">
+  <div class="card">
+    <img id="llogo" alt="College logo">
+    <h2 style="margin-top:10px;margin-bottom:2px;font-size:22px">AttendEase</h2>
+    <p class="note" style="margin:0 0 6px">Faculty Login</p>
+    <div class="field"><label>Faculty name</label><select id="lgName"><option>Loading…</option></select></div>
+    <div class="field"><label>PIN</label><input id="lgPin" type="password" inputmode="numeric" maxlength="8" placeholder="4-digit PIN"></div>
+    <button class="btn" id="lgBtn" onclick="doLogin()">Log in</button>
+    <p class="note">Ask the HoD for your PIN.</p>
+    <button class="btn ghost hidden" id="installBtn" onclick="installApp()">Install AttendEase on this phone</button>
+    <p class="note hidden" id="iosHint">iPhone: tap Share, then <b>Add to Home Screen</b> to install the app.</p>
+  </div>
+</section>
+
+<!-- APP -->
+<div id="appView" class="hidden">
+  <nav><div class="tabs">
+    <button data-tab="mark" class="on">Mark Attendance</button>
+    <button data-tab="today">Day Status</button>
+    <button data-tab="day">Class Day View</button>
+    <button data-tab="report">Reports</button>
+    <button data-tab="mine">My Hours</button>
+  </div></nav>
+  <div class="classbar"><div class="ctabs" id="clsTabs"></div></div>
+
+  <main>
+    <!-- MARK -->
+    <section id="tab-mark">
+      <div class="card">
+        <h2>Mark an hour · <span class="curCls"></span></h2>
+        <div class="row">
+          <div class="field" style="max-width:180px"><label>Date</label><input type="date" id="mkDate"></div>
+          <div class="field" style="flex:0"><label>Hour</label><div class="hours" id="mkHours"></div></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <div class="field" style="flex:3"><label>Subject</label><select id="mkSubject"></select></div>
+          <button class="btn" onclick="loadRoster()">Load students</button>
+        </div>
+        <label class="chk" style="margin-top:8px" id="subWrap"><input type="checkbox" id="mkSub" onchange="fillSubjects()"> Substitute hour (show all subjects of this class)</label>
+      </div>
+
+      <div class="card hidden" id="rosterCard">
+        <h2 id="rosterTitle"></h2>
+        <div class="bar noprint">
+          <button class="btn ghost" onclick="setAll('P')">All present</button>
+          <input id="absRolls" placeholder="Absent roll nos, e.g. 503 512 618" style="max-width:280px">
+          <button class="btn ghost" onclick="applyAbsent()">Mark absent</button>
+          <button class="btn danger" id="clearBtn" onclick="clearThisHour()">Delete this hour</button>
+        </div>
+        <div class="counts" id="counts"></div>
+        <div class="note" id="rosterNote" style="margin:6px 0 10px"></div>
+        <div class="list" id="roster"></div>
+        <div class="legend">
+          <span class="pill st-P">P Present</span><span class="pill st-A">A Absent</span>
+          <span class="pill st-L">L Late / left early</span><span class="pill st-OD">OD On duty</span>
+          <span class="pill st-ML">ML Medical leave</span><span class="pill st-NA">– Not in this session</span>
+        </div>
+        <div class="savebar"><span class="note" id="saveNote"></span><button class="btn" id="saveBtn" onclick="saveRoster()">Save attendance</button></div>
+      </div>
+    </section>
+
+    <!-- DAY STATUS -->
+    <section id="tab-today" class="hidden">
+      <div class="card">
+        <h2>Which hours are marked? · <span class="curCls"></span></h2>
+        <div class="row"><div class="field" style="max-width:180px"><label>Date</label><input type="date" id="tdDate"></div>
+          <button class="btn" onclick="loadToday()">Show</button></div>
+      </div>
+      <div class="card"><div id="todayOut" class="tw"></div></div>
+    </section>
+
+    <!-- CLASS DAY VIEW -->
+    <section id="tab-day" class="hidden">
+      <div class="card">
+        <h2>Class register for a day · <span class="curCls"></span></h2>
+        <div class="row">
+          <div class="field" style="max-width:180px"><label>Date</label><input type="date" id="dvDate"></div>
+          <button class="btn" onclick="loadDay()">Show</button>
+          <button class="btn ghost noprint" onclick="window.print()">Print</button>
+        </div>
+      </div>
+      <div class="card"><div id="dayOut"></div></div>
+    </section>
+
+    <!-- REPORTS -->
+    <section id="tab-report" class="hidden">
+      <div class="card">
+        <h2>Attendance report (college rule) · <span class="curCls"></span></h2>
+        <div class="row">
+          <div class="field" style="max-width:180px"><label>From</label><input type="date" id="rpFrom"></div>
+          <div class="field" style="max-width:180px"><label>To</label><input type="date" id="rpTo"></div>
+          <button class="btn" onclick="loadReport()">Generate</button>
+        </div>
+        <p class="note">Absent in any hour of a session (hours 1–3 or 4–5) loses half a day. OD counts as present; L and ML count as absent. Minimum <span id="minPct">75</span>%.</p>
+      </div>
+      <div class="card hidden" id="rpCard">
+        <div class="bar noprint">
+          <button class="btn ghost" id="rpViewBtn" onclick="toggleReportView()">Subject-wise view</button>
+          <button class="btn ghost" onclick="downloadReport()">Download Excel (CSV)</button>
+          <button class="btn ghost" onclick="window.print()">Print</button>
+        </div>
+        <div id="rpOut"></div>
+      </div>
+    </section>
+
+    <!-- MY HOURS -->
+    <section id="tab-mine" class="hidden">
+      <div class="card">
+        <h2>Hours I have marked · <span class="curCls"></span></h2>
+        <div class="row">
+          <div class="field" style="max-width:180px"><label>From</label><input type="date" id="myFrom"></div>
+          <div class="field" style="max-width:180px"><label>To</label><input type="date" id="myTo"></div>
+          <button class="btn" onclick="loadMine()">Show</button>
+        </div>
+      </div>
+      <div class="card"><div id="mineOut" class="tw"></div></div>
+    </section>
+  </main>
+</div>
+
+<script src="mobile.js"></script>
+<script>
+var S = { auth: null, boot: null, cls: '', tab: 'mark', hour: 0, roster: null, marks: {}, report: null, reportView: 'summary' };
+var STATS = ['P', 'A', 'L', 'OD', 'ML', 'NA'];
+var LABEL = { P: 'P', A: 'A', L: 'L', OD: 'OD', ML: 'ML', NA: '–' };
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function call(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  // AE_API is set by the phone/Netlify version (mobile.js); inside Apps Script google.script.run is used
+  if (window.AE_API) {
+    return fetch(window.AE_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }) })
+      .catch(function () { throw new Error('No internet connection. Please try again.'); })
+      .then(function (r) { return r.json().catch(function () { throw new Error('The server did not answer. Check that the latest Apps Script version is deployed.'); }); })
+      .then(function (res) { if (!res.ok) throw new Error(res.error); return res.data; });
+  }
+  return new Promise(function (ok, bad) {
+    google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) { bad(e); })[fn].apply(null, args);
+  });
+}
+function toast(msg, err) {
+  var t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : ''); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(function () { t.remove(); }, err ? 5000 : 2600);
+}
+function fail(e) { toast((e && e.message) || String(e), true); }
+function store(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function recall(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+function fmtDate(d) { var p = d.split('-'); return p[2] + '-' + p[1] + '-' + p[0]; }
+
+/* ---------- login ---------- */
+(function init() {
+  if (window.AE_LOGO) { $('hlogo').src = window.AE_LOGO; $('llogo').src = window.AE_LOGO; }
+  call('getFacultyNames').then(function (names) {
+    $('lgName').innerHTML = '<option value="">Select your name</option>' + names.map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('');
+    var saved = recall('hwa_auth');
+    if (saved) { $('lgName').value = saved.name; startApp(saved, true); }
+  }).catch(fail);
+  $('lgPin').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
+})();
+
+function doLogin() {
+  var a = { name: $('lgName').value, pin: $('lgPin').value.trim() };
+  if (!a.name || !a.pin) return toast('Select your name and enter the PIN', true);
+  startApp(a, false);
+}
+
+function startApp(a, silent) {
+  $('lgBtn').disabled = true;
+  call('login', a).then(function (boot) {
+    S.auth = a; S.boot = boot; store('hwa_auth', a);
+    $('loginView').classList.add('hidden'); $('appView').classList.remove('hidden'); $('who').classList.remove('hidden');
+    $('whoName').textContent = boot.user.name + (boot.user.admin ? ' · Admin' : '');
+    setupApp();
+  }).catch(function (e) { store('hwa_auth', null); if (!silent) fail(e); }).then(function () { $('lgBtn').disabled = false; });
+}
+
+function logout() { store('hwa_auth', null); location.reload(); }
+
+function setupApp() {
+  var b = S.boot, today = b.today;
+  ['mkDate', 'tdDate', 'dvDate', 'rpTo', 'myTo'].forEach(function (id) { $(id).value = today; $(id).max = today; });
+  $('rpFrom').value = b.settings.semesterStart || today;
+  var d = new Date(today); d.setDate(d.getDate() - 30); $('myFrom').value = d.toISOString().slice(0, 10);
+  $('minPct').textContent = b.settings.minPct;
+  $('mkHours').innerHTML = [1, 2, 3, 4, 5].map(function (h) { return '<button onclick="pickHour(' + h + ')">' + h + '</button>'; }).join('');
+  if (b.user.admin) $('subWrap').classList.add('hidden');
+  // class tabs; a teacher sees how many of their subjects each class has
+  $('clsTabs').innerHTML = '<span class="lbl">Class</span>' + b.classes.map(function (c) {
+    var n = b.user.admin ? 0 : b.mySubjects.filter(function (s) { return s.classes.indexOf(c) >= 0; }).length;
+    return '<button data-cls="' + c + '" onclick="pickClass(\'' + c + '\')">' + c + (n ? '<span class="n">' + n + '</span>' : '') + '</button>';
+  }).join('');
+  var saved = recall('hwa_cls'), first = b.mySubjects.length ? b.mySubjects[0].classes[0] : b.classes[0];
+  document.querySelectorAll('nav button').forEach(function (btn) {
+    btn.onclick = function () {
+      S.tab = btn.dataset.tab;
+      document.querySelectorAll('nav button').forEach(function (x) { x.classList.toggle('on', x === btn); });
+      document.querySelectorAll('main > section').forEach(function (s) { s.classList.toggle('hidden', s.id !== 'tab-' + S.tab); });
+      if (S.tab === 'today') loadToday();
+    };
+  });
+  pickClass(b.classes.indexOf(saved) >= 0 ? saved : first);
+}
+
+function pickClass(c) {
+  S.cls = c; store('hwa_cls', c);
+  document.querySelectorAll('#clsTabs button').forEach(function (x) { x.classList.toggle('on', x.dataset.cls === c); });
+  document.querySelectorAll('.curCls').forEach(function (x) { x.textContent = c; });
+  $('mkSub').checked = false;
+  fillSubjects();
+  // results shown belong to the previous class
+  $('rosterCard').classList.add('hidden'); S.roster = null;
+  $('dayOut').innerHTML = ''; $('rpCard').classList.add('hidden'); S.report = null; $('mineOut').innerHTML = '';
+  if (S.tab === 'today') loadToday();
+}
+
+function inClass(s) { return s.classes.indexOf(S.cls) >= 0; }
+
+/* ---------- mark ---------- */
+function subjectLabel(s) { return s.classes.join(' + ') + ' · ' + s.subject + (s.group ? ' [' + s.group + ']' : ''); }
+
+function fillSubjects() {
+  var b = S.boot, all = b.user.admin || $('mkSub').checked;
+  var list = (all ? b.allSubjects : b.mySubjects).filter(inClass);
+  $('mkSubject').innerHTML = list.map(function (s) {
+    var multi = s.classes.length > 1;
+    return '<option value="' + s.id + '">' + esc(s.subject + (s.group && !multi ? ' [' + s.group + ']' : '')) +
+      (multi ? ' (combined ' + esc(s.classes.join(' + ')) + ')' : '') +
+      (all ? ' — ' + esc(s.faculty.join(', ')) : '') + '</option>';
+  }).join('') || '<option value="">' + (all ? 'No subjects for ' + S.cls : 'None of your subjects in ' + S.cls + ' — tick Substitute hour') + '</option>';
+}
+
+function pickHour(h) {
+  S.hour = h;
+  document.querySelectorAll('#mkHours button').forEach(function (x, i) { x.classList.toggle('on', i + 1 === h); });
+}
+
+function loadRoster() {
+  var sid = $('mkSubject').value, date = $('mkDate').value;
+  if (!date) return toast('Pick a date', true);
+  if (!S.hour) return toast('Pick the hour (1–5)', true);
+  if (!sid) return toast('Pick a class & subject', true);
+  $('rosterCard').classList.remove('hidden');
+  $('roster').innerHTML = '<div class="loading">Loading students…</div>';
+  call('getRoster', S.auth, sid, date, S.hour).then(function (r) {
+    S.roster = r; S.marks = {};
+    var mine = 0, others = 0;
+    r.students.forEach(function (s) {
+      var ex = r.existing[s.cls + '|' + s.roll];
+      if (ex && ex.mine) mine++; else if (ex) others++;
+    });
+    // fresh hour: everybody present; when editing, students left out last time stay "not in this session"
+    r.students.forEach(function (s) {
+      var k = s.cls + '|' + s.roll, ex = r.existing[k];
+      S.marks[k] = ex ? (ex.mine ? ex.status : 'LOCK') : (mine ? 'NA' : 'P');
+    });
+    $('rosterTitle').textContent = subjectLabel(r.subject) + ' — Hour ' + S.hour + ', ' + fmtDate(date);
+    $('rosterNote').textContent = (mine ? 'Already saved — you are editing. ' : 'Not marked yet. ') +
+      (others ? others + ' student(s) are already marked for this hour in another subject and are locked.' : '');
+    $('clearBtn').classList.toggle('hidden', !mine);
+    renderRoster();
+  }).catch(fail);
+}
+
+function renderRoster() {
+  var r = S.roster, multi = r.subject.classes.length > 1, admin = S.boot.user.admin;
+  $('roster').innerHTML = r.students.map(function (s) {
+    var k = s.cls + '|' + s.roll, st = S.marks[k], ex = r.existing[k];
+    var locked = st === 'LOCK';
+    var seg = locked && !admin
+      ? '<span class="note">' + esc(ex.subject) + ' (' + esc(ex.status) + ')</span>'
+      : '<div class="seg">' + STATS.map(function (x) {
+          return '<button class="' + x + (st === x ? ' on' : '') + '" onclick="setMark(\'' + k + '\',\'' + x + '\')">' + LABEL[x] + '</button>';
+        }).join('') + '</div>';
+    return '<div class="stu' + (locked ? ' locked' : st === 'A' || st === 'L' || st === 'ML' ? ' absent' : '') + '">' +
+      '<span class="roll">' + esc(s.roll) + '</span><span class="nm">' + esc(s.name) +
+      (multi || locked ? '<small>' + (multi ? esc(s.cls) : '') + (locked ? (multi ? ' · ' : '') + 'Marked by ' + esc(ex.faculty) + ' for ' + esc(ex.subject) : '') + '</small>' : '') +
+      '</span>' + seg + '</div>';
+  }).join('');
+  var c = { P: 0, A: 0, L: 0, OD: 0, ML: 0, NA: 0 };
+  Object.keys(S.marks).forEach(function (k) { if (c[S.marks[k]] != null) c[S.marks[k]]++; });
+  $('counts').innerHTML = STATS.filter(function (x) { return c[x]; }).map(function (x) {
+    return '<span class="pill st-' + x + '">' + LABEL[x] + ' ' + c[x] + '</span>';
+  }).join('') + '<span class="pill st-NA">Total ' + r.students.length + '</span>';
+  $('saveNote').textContent = 'Present ' + (c.P + c.OD) + ' · Absent ' + (c.A + c.L + c.ML);
+}
+
+function setMark(k, st) { S.marks[k] = st; renderRoster(); }
+function setAll(st) { Object.keys(S.marks).forEach(function (k) { if (S.marks[k] !== 'LOCK') S.marks[k] = st; }); renderRoster(); }
+
+function applyAbsent() {
+  var rolls = $('absRolls').value.split(/[\s,;]+/).filter(Boolean), miss = [];
+  rolls.forEach(function (r) {
+    var hit = S.roster.students.filter(function (s) { return s.roll === r; });
+    if (!hit.length) miss.push(r);
+    hit.forEach(function (s) { var k = s.cls + '|' + s.roll; if (S.marks[k] !== 'LOCK') S.marks[k] = 'A'; });
+  });
+  renderRoster();
+  if (miss.length) toast('Not in this list: ' + miss.join(', '), true);
+}
+
+function saveRoster() {
+  var r = S.roster, marks = [];
+  r.students.forEach(function (s) {
+    var k = s.cls + '|' + s.roll, st = S.marks[k];
+    if (st === 'LOCK') return;
+    marks.push({ cls: s.cls, roll: s.roll, status: st === 'NA' ? '' : st });
+  });
+  $('saveBtn').disabled = true; $('saveBtn').textContent = 'Saving…';
+  call('saveHour', S.auth, { subjectId: r.subject.id, date: $('mkDate').value, hour: S.hour, marks: marks, substitute: $('mkSub').checked })
+    .then(function (res) {
+      toast('Saved ' + res.saved + ' students' + (res.skipped.length ? ' · skipped ' + res.skipped.length + ' (marked in another subject)' : ''));
+      loadRoster();
+    }).catch(fail).then(function () { $('saveBtn').disabled = false; $('saveBtn').textContent = 'Save attendance'; });
+}
+
+function clearThisHour() {
+  if (!confirm('Delete all marks of this subject for this hour?')) return;
+  call('clearHour', S.auth, S.roster.subject.id, $('mkDate').value, S.hour)
+    .then(function (n) { toast('Deleted ' + n + ' marks'); loadRoster(); }).catch(fail);
+}
+
+/* ---------- day status ---------- */
+function loadToday() {
+  $('todayOut').innerHTML = '<div class="loading">Loading…</div>';
+  var cls = S.cls;
+  call('getDayStatus', S.auth, $('tdDate').value).then(function (g) {
+    if (cls !== S.cls) return;
+    var h = '<table><tr><th class="c">Hour</th><th>Subject</th><th>Faculty</th><th class="c">Present</th><th class="c">Absent</th></tr>';
+    [1, 2, 3, 4, 5].forEach(function (i) {
+      var cell = g[cls][i];
+      if (!cell || !cell.length) { h += '<tr><td class="c"><b>' + i + '</b></td><td colspan="4" class="cell empty">Not marked</td></tr>'; return; }
+      cell.forEach(function (e) {
+        h += '<tr><td class="c"><b>' + i + '</b></td><td>' + esc(e.subject) + '</td><td>' + esc(e.faculty) + '</td>' +
+          '<td class="c"><span class="tag ok">' + e.present + '</span></td><td class="c"><span class="tag bad">' + e.absent + '</span></td></tr>';
+      });
+    });
+    $('todayOut').innerHTML = h + '</table>';
+  }).catch(fail);
+}
+
+/* ---------- class day view ---------- */
+function loadDay() {
+  var cls = S.cls, date = $('dvDate').value;
+  $('dayOut').innerHTML = '<div class="loading">Loading…</div>';
+  call('getDay', S.auth, cls, date).then(function (d) {
+    var h = '<h2>' + cls + ' — ' + fmtDate(date) + '</h2><div class="tw"><table><tr><th>Roll</th><th>Name</th>' +
+      [1, 2, 3, 4, 5].map(function (i) {
+        return '<th class="c" title="' + esc((d.hours[i] || []).join('; ')) + '">H' + i + '<br><span style="font-weight:400;text-transform:none">' +
+          esc((d.hours[i] || ['—']).map(function (x) { return x.split(' - ')[0]; }).join(' / ')) + '</span></th>';
+      }).join('') + '<th class="c">Day</th></tr>';
+    d.students.forEach(function (s) {
+      h += '<tr' + (s.day < 1 && Object.keys(s.marks).length ? ' class="low"' : '') + '><td>' + esc(s.roll) + '</td><td>' + esc(s.name) + '</td>' +
+        [1, 2, 3, 4, 5].map(function (i) { var m = s.marks[i]; return '<td class="c">' + (m ? '<span class="pill st-' + m + '">' + m + '</span>' : '') + '</td>'; }).join('') +
+        '<td class="c"><b>' + (s.day === 1 ? '1' : s.day === 0.5 ? '½' : '0') + '</b></td></tr>';
+    });
+    $('dayOut').innerHTML = h + '</table></div>';
+  }).catch(fail);
+}
+
+/* ---------- reports ---------- */
+function loadReport() {
+  $('rpCard').classList.remove('hidden');
+  $('rpOut').innerHTML = '<div class="loading">Calculating…</div>';
+  call('getReport', S.auth, S.cls, $('rpFrom').value, $('rpTo').value).then(function (r) {
+    S.report = r; renderReport();
+  }).catch(fail);
+}
+
+function toggleReportView() {
+  S.reportView = S.reportView === 'summary' ? 'subject' : 'summary';
+  $('rpViewBtn').textContent = S.reportView === 'summary' ? 'Subject-wise view' : 'Summary view';
+  renderReport();
+}
+
+function fmtDays(n) { var w = Math.floor(n); return n - w ? (w ? w : '') + '½' : String(w); }
+
+function renderReport() {
+  var r = S.report;
+  if (!r) return;
+  var title = '<h2>' + r.cls + ' — ' + fmtDate(r.from) + ' to ' + fmtDate(r.to) + ' · ' + r.workingDates + ' day(s) with attendance</h2>';
+  if (S.reportView === 'summary') {
+    var h = '<div class="tw"><table><tr><th>Roll</th><th>Name</th><th class="c">Working days</th><th class="c">Present days</th><th class="c">%</th><th class="c">Shortage (days)</th><th class="c">Medical (days)</th><th>Status</th><th class="c">Longest continuous absence</th></tr>';
+    r.report.forEach(function (s) {
+      var cls = s.status === 'Eligible' ? 'ok' : s.status === 'Condonable' ? 'mid' : 'bad';
+      h += '<tr' + (s.status !== 'Eligible' && s.status !== '-' ? ' class="low"' : '') + '><td>' + esc(s.roll) + '</td><td>' + esc(s.name) + '</td>' +
+        '<td class="n">' + fmtDays(s.working) + '</td><td class="n">' + fmtDays(s.present) + '</td><td class="n"><b>' + s.pct + '</b></td>' +
+        '<td class="n">' + (s.shortage ? fmtDays(s.shortage) : '') + '</td><td class="n">' + (s.medical ? fmtDays(s.medical) : '') + '</td>' +
+        '<td>' + (s.status === '-' ? '' : '<span class="tag ' + cls + '">' + s.status + '</span>') + '</td>' +
+        '<td class="c">' + (s.maxStreak ? s.maxStreak + ' day(s) from ' + fmtDate(s.maxStreakFrom) : '') +
+        (s.flagRolls ? ' <span class="tag bad">Over ' + r.settings.continuousLimit + ' — removal from rolls</span>' : '') + '</td></tr>';
+    });
+    $('rpOut').innerHTML = title + h + '</table></div><p class="note">Condonable = shortage up to ' + r.settings.maxCondone +
+      ' days (medical reasons, as per University norms). Not eligible = shortage beyond ' + r.settings.maxCondone + ' days.</p>';
+  } else {
+    var t = '<div class="tw"><table><tr><th>Roll</th><th>Name</th>' + r.subjects.map(function (s) { return '<th class="c">' + esc(s) + '</th>'; }).join('') + '</tr>';
+    r.subjectWise.forEach(function (s) {
+      t += '<tr><td>' + esc(s.roll) + '</td><td>' + esc(s.name) + '</td>' + s.cells.map(function (c) {
+        if (!c[1]) return '<td class="c">—</td>';
+        var p = Math.round(c[0] / c[1] * 100);
+        return '<td class="c"' + (p < r.settings.minPct ? ' style="color:var(--a);font-weight:700"' : '') + '>' + c[0] + '/' + c[1] + '<br><small>' + p + '%</small></td>';
+      }).join('') + '</tr>';
+    });
+    $('rpOut').innerHTML = title + t + '</table></div><p class="note">Hours present / hours marked in each subject (P and OD count as present).</p>';
+  }
+}
+
+function downloadReport() {
+  var r = S.report; if (!r) return;
+  var rows = [["St. Peter's College, Kolenchery - Dept. of Commerce (SF)"], ['Attendance report ' + r.cls + ' ' + fmtDate(r.from) + ' to ' + fmtDate(r.to)], []];
+  rows.push(['Roll No', 'Name', 'Working Days', 'Present Days', 'Percentage', 'Shortage Days', 'Medical Days', 'Status', 'Longest Continuous Absence']
+    .concat(r.subjects.map(function (s) { return s + ' (present/held)'; })));
+  r.report.forEach(function (s, i) {
+    rows.push([s.roll, s.name, s.working, s.present, s.pct, s.shortage, s.medical, s.status, s.maxStreak]
+      .concat(r.subjectWise[i].cells.map(function (c) { return c[1] ? c[0] + '/' + c[1] : ''; })));
+  });
+  var csv = '﻿' + rows.map(function (row) { return row.map(function (v) { v = String(v == null ? '' : v); return /[",\n\/]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\r\n');
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = 'Attendance_' + r.cls + '_' + r.from + '_to_' + r.to + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------- my hours ---------- */
+function loadMine() {
+  $('mineOut').innerHTML = '<div class="loading">Loading…</div>';
+  call('getMyHours', S.auth, $('myFrom').value, $('myTo').value).then(function (list) {
+    list = list.filter(function (e) { return e.classes.split(' + ').indexOf(S.cls) >= 0; });
+    if (!list.length) { $('mineOut').innerHTML = '<div class="loading">No hours marked in ' + S.cls + ' in this period.</div>'; return; }
+    $('mineOut').innerHTML = '<table><tr><th>Date</th><th class="c">Hour</th><th>Class</th><th>Subject</th><th class="c">Present / Total</th></tr>' +
+      list.map(function (e) {
+        return '<tr><td>' + fmtDate(e.date) + '</td><td class="c">' + e.hour + '</td><td>' + esc(e.classes) + '</td><td>' + esc(e.subject) + '</td><td class="c">' + e.present + ' / ' + e.total + '</td></tr>';
+      }).join('') + '</table><p class="note" style="padding:0 10px">Total hours: ' + list.length + '</p>';
+  }).catch(fail);
+}
+</script>
+</body>
+</html>
